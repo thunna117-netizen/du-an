@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cửa Hàng - Anh Thư Jewelry</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+
+  <style>
+    body { background-color: #faf9f6; font-family: 'Arial', sans-serif; }
+    h1, h2, h3, h4, h5, .navbar-brand, .product-price, .category-title { font-family: 'Playfair Display', serif; }
+
+    /* Navbar */
+    .navbar { background-color: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.05); padding: 15px 0; }
+    .navbar-brand { font-size: 1.8rem; color: #d4af37 !important; font-weight: 700; letter-spacing: 2px; }
+
+    /* Danh mục bên trái */
+    .category-sidebar { background: #fff; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); padding: 20px; }
+    .category-title { font-size: 1.3rem; font-weight: 700; text-transform: uppercase; border-bottom: 2px solid #f4ebd0; padding-bottom: 10px; margin-bottom: 15px; color: #333; }
+    .category-list a { color: #555; text-decoration: none; padding: 12px 15px; display: block; border-radius: 6px; transition: all 0.3s ease; font-weight: 500; margin-bottom: 5px; }
+    .category-list a:hover { background-color: #faf9f6; color: #d4af37; padding-left: 20px; }
+    .category-list a.active { background-color: #f4ebd0; color: #8c6f1a; font-weight: bold; border-left: 4px solid #d4af37; }
+
+    /* Thẻ sản phẩm */
+    .product-card { border: none; border-radius: 0; transition: all 0.3s ease; background: #fff; height: 100%; display: flex; flex-direction: column; }
+    .product-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+    .product-img { height: 350px; object-fit: cover; }
+    .product-title { font-size: 1.2rem; color: #333; margin-top: 15px; }
+    .product-price { color: #d4af37; font-size: 1.4rem; font-weight: 700; }
+    .btn-gold { background-color: #d4af37; color: white; border-radius: 0; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
+    .btn-gold:hover { background-color: #b5952f; color: white; }
+    .product-link { text-decoration: none; color: inherit; flex-grow: 1; display: flex; flex-direction: column; }
+
+    /* Thanh tìm kiếm */
+    .search-box .form-control { border-radius: 20px 0 0 20px; border-color: #e0e0e0; }
+    .search-box .form-control:focus { box-shadow: none; border-color: #d4af37; }
+    .search-box .btn { border-radius: 0 20px 0; border-color: #e0e0e0; color: #d4af37; }
+    .search-box .btn:hover { background-color: #f4ebd0; border-color: #d4af37; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light sticky-top">
+  <div class="container-fluid px-4 px-lg-5">
+    <a class="navbar-brand" href="/"><i class="fa-regular fa-gem"></i> ANH THƯ JEWELRY</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+
+      <ul class="navbar-nav me-auto ms-4">
+        <li class="nav-item"><a class="nav-link" href="/">Trang Chủ</a></li>
+        <li class="nav-item"><a class="nav-link active fw-bold" href="/shop">Cửa Hàng</a></li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Sắp xếp theo</a>
+          <ul class="dropdown-menu">
+            <li>
+              <a class="dropdown-item" th:href="@{/shop(categoryId=${currentCategoryId}, keyword=${keyword}, minPrice=${minPrice}, maxPrice=${maxPrice}, brand=${currentBrand}, sort='price_asc')}">
+                <i class="fa-solid fa-arrow-up-short-wide me-2"></i>Giá: Thấp đến Cao
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" th:href="@{/shop(categoryId=${currentCategoryId}, keyword=${keyword}, minPrice=${minPrice}, maxPrice=${maxPrice}, brand=${currentBrand}, sort='price_desc')}">
+                <i class="fa-solid fa-arrow-down-wide-short me-2"></i>Giá: Cao xuống Thấp
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" th:href="@{/shop(categoryId=${currentCategoryId}, keyword=${keyword}, minPrice=${minPrice}, maxPrice=${maxPrice}, brand=${currentBrand}, sort='newest')}">
+                <i class="fa-solid fa-clock me-2"></i>Sản phẩm mới nhất
+              </a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+      <form class="d-flex search-box mx-3 align-items-center" action="/shop" method="get">
+        <div class="input-group">
+          <input class="form-control" type="search" placeholder="Tìm trang sức..." name="keyword" th:value="${keyword}" style="border-radius: 20px 0 0 20px;">
+          <button class="btn btn-outline-secondary" type="submit" style="border-radius: 0 20px 20px 0; border-left: none;">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </div>
+      </form>
+
+      <div class="d-flex align-items-center">
+        <a href="/cart" class="nav-link me-3"><i class="fa-solid fa-cart-shopping fs-5"></i> <span class="badge rounded-pill bg-danger" th:text="${session.totalCount ?: 0}">0</span></a>
+        <a href="/my-orders" class="btn btn-outline-dark me-2">
+          <i class="fa-solid fa-clipboard-list text-warning"></i> Đơn hàng của tôi
+        </a>
+        <div sec:authorize="isAnonymous()">
+          <a href="/login" class="btn btn-outline-warning btn-sm me-2">Đăng nhập</a>
+          <a href="/register" class="btn btn-warning btn-sm">Đăng ký</a>
+        </div>
+
+        <div sec:authorize="isAuthenticated()" class="dropdown">
+          <button class="btn btn-warning btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            Xin chào, <strong sec:authentication="name">User</strong>!
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li sec:authorize="hasAnyAuthority('ADMIN', 'ROLE_ADMIN')">
+              <a class="dropdown-item fw-bold text-success" href="/admin/dashboard">⚙️ Quản trị</a>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form th:action="@{/logout}" method="post" class="m-0 p-0">
+                <button type="submit" class="dropdown-item text-danger">Đăng xuất</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid px-4 px-lg-5 mt-4 mb-5">
+  <div class="row">
+
+    <div class="col-lg-2 col-md-3 mb-4">
+      <div class="category-sidebar">
+
+        <div class="category-title">Danh Mục</div>
+        <div class="category-list">
+          <a href="/shop" th:classappend="${currentCategoryId == null} ? 'active' : ''">Tất cả sản phẩm</a>
+          <a th:each="cat : ${categories}"
+             th:href="@{/shop/category/{id}(id=${cat.categoryId})}"
+             th:text="${cat.categoryName}"
+             th:classappend="${currentCategoryId == cat.categoryId} ? 'active' : ''">Tên danh mục</a>
+        </div>
+
+        <div class="category-title mt-5">Bộ Lọc Phụ</div>
+
+        <form action="/shop" method="get">
+          <input type="hidden" name="categoryId" th:value="${currentCategoryId}">
+          <input type="hidden" name="keyword" th:value="${keyword}">
+          <input type="hidden" name="brand" th:value="${currentBrand}">
+
+          <div class="mb-4">
+            <label class="form-label text-muted fw-bold small">KHOẢNG GIÁ (VNĐ)</label>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <input type="number" name="minPrice" class="form-control form-control-sm" placeholder="TỪ" th:value="${minPrice != null ? #numbers.formatInteger(minPrice, 1, 'NONE') : ''}">
+              <span>-</span>
+              <input type="number" name="maxPrice" class="form-control form-control-sm" placeholder="ĐẾN" th:value="${maxPrice != null ? #numbers.formatInteger(maxPrice, 1, 'NONE') : ''}">
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-gold btn-sm w-50 fw-bold">LỌC</button>
+              <a th:href="@{/shop(categoryId=${currentCategoryId}, keyword=${keyword}, brand=${currentBrand})}"
+                 class="btn btn-outline-secondary btn-sm w-50 fw-bold">XÓA GIÁ</a>
+            </div>
+          </div>
+        </form>
+
+        <div class="mb-2">
+          <label class="form-label text-muted fw-bold small">THƯƠNG HIỆU</label>
+          <div class="dropdown">
+            <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span th:text="${currentBrand != null ? currentBrand : 'Tất cả thương hiệu'}"></span>
+            </button>
+            <ul class="dropdown-menu w-100 shadow-sm border-0">
+              <li>
+                <a class="dropdown-item" th:href="@{/shop(categoryId=${currentCategoryId}, keyword=${keyword}, minPrice=${minPrice}, maxPrice=${maxPrice})}">
+                  Tất cả thương hiệu
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+
+              <li th:each="b : ${brands}">
+                <a class="dropdown-item"
+                   th:href="@{/shop(categoryId=${currentCategoryId}, keyword=${keyword}, minPrice=${minPrice}, maxPrice=${maxPrice}, brand=${b})}"
+                   th:text="${b}">
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="col-lg-10 col-md-9">
+
+
+      <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+        <h3 class="mb-0 text-secondary">
+          <span th:if="${currentCategoryId == null}">Tất cả sản phẩm</span>
+          <span th:unless="${currentCategoryId == null}">Kết quả lọc sản phẩm</span>
+        </h3>
+        <span class="text-muted" th:text="'Hiển thị ' + ${products.size()} + ' sản phẩm'">Hiển thị 0 sản phẩm</span>
+      </div>
+
+      <div th:if="${products.isEmpty()}" class="alert alert-warning text-center fw-bold shadow-sm py-4">
+        <i class="fa-solid fa-box-open me-2 fs-4"></i><br>
+        Hiện tại chưa có sản phẩm nào khớp với điều kiện tìm kiếm. vui lòng thử lại!
+      </div>
+
+      <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4">
+        <div class="col" th:each="prod : ${products}">
+          <div class="card product-card">
+
+            <a th:href="@{/product/{id}(id=${prod.productId})}" class="product-link">
+              <img th:if="${not #lists.isEmpty(prod.images)}"
+                   th:src="@{${prod.images[0].imagePath}}" class="card-img-top product-img" alt="Ảnh SP">
+              <img th:unless="${not #lists.isEmpty(prod.images)}"
+                   src="https://via.placeholder.com/600x400?text=Chua+Co+Anh" class="card-img-top product-img" alt="Chưa có ảnh">
+
+              <div class="card-body text-center d-flex flex-column">
+                <h5 class="card-title product-title" th:text="${prod.productName}">Tên SP</h5>
+
+                <div class="card-text product-price mt-auto">
+                    <span th:if="${prod.discountPrice == null or prod.discountPrice == 0}"
+                          th:text="${#numbers.formatDecimal(prod.price, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                        Giá
+                    </span>
+
+                  <div th:if="${prod.discountPrice != null and prod.discountPrice > 0}">
+                    <del class="text-muted small me-2" style="font-size: 1rem;"
+                         th:text="${#numbers.formatDecimal(prod.price, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                      Giá gốc
+                    </del>
+                    <span class="text-danger fw-bold"
+                          th:text="${#numbers.formatDecimal(prod.discountPrice, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                            Giá sale
+                        </span>
+                  </div>
+                </div>
+              </div>
+            </a>
+
+            <div class="p-3 pt-0 mt-auto">
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary py-2 flex-grow-1 btn-quick-view" 
+                        data-bs-toggle="modal" data-bs-target="#globalQuickViewModal"
+                        th:data-id="${prod.productId}"
+                        th:data-name="${prod.productName}"
+                        th:data-material="${prod.material}"
+                        th:data-stock="${prod.stockQuantity}"
+                        th:data-price="${prod.price}"
+                        th:data-discount="${prod.discountPrice}"
+                        th:data-desc="${prod.description}"
+                        th:data-image="${not #lists.isEmpty(prod.images) ? prod.images[0].imagePath : 'https://via.placeholder.com/600x400?text=Chua+Co+Anh'}">
+                  <i class="fa-regular fa-eye"></i> Xem nhanh
+                </button>
+                <a th:href="@{/product/{id}(id=${prod.productId})}" class="btn btn-gold py-2 flex-grow-1">
+                  <i class="fa-solid fa-cart-plus"></i> Giỏ hàng
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="text-center py-4 bg-dark text-white">
+  <p class="mb-0">&copy; 2026 Anh Thư Jewelry.</p>
+</footer>
+
+<!-- Global Quick View Modal -->
+<div class="modal fade" id="globalQuickViewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered text-start">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 15px; overflow: hidden;">
+      <div class="modal-header border-0 pb-0 position-absolute top-0 end-0 z-3">
+        <button type="button" class="btn-close bg-white rounded-circle p-2 m-2 shadow-sm" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-0">
+        <div class="row g-0">
+          <div class="col-md-5">
+            <img id="qv-image" src="" class="img-fluid w-100 h-100" style="object-fit: cover; min-height: 350px;" alt="Hình ảnh">
+          </div>
+          <div class="col-md-7 d-flex flex-column p-4 p-md-5">
+            <h3 id="qv-title" class="product-title fs-4 fw-bold mb-2 mt-0" style="white-space: normal;">Tên sản phẩm</h3>
+            <div class="mb-3">
+              <span id="qv-material" class="badge badge-material me-2">Chất liệu</span>
+              <span id="qv-stock-badge" class="badge bg-success">Còn hàng</span>
+            </div>
+            
+            <div class="product-price mb-4" id="qv-price-container">
+              <!-- Price will be injected here -->
+            </div>
+            
+            <p id="qv-desc" class="text-muted small mb-4 flex-grow-1">Mô tả ngắn gọn...</p>
+            
+            <form th:action="@{/cart/add}" method="get" class="mt-auto">
+              <input type="hidden" name="id" id="qv-productId" value="" />
+              <div class="input-group mb-3" style="max-width: 150px;">
+                <span class="input-group-text bg-light border-secondary-subtle">SL</span>
+                <input type="number" name="quantity" id="qv-qty" class="form-control text-center border-secondary-subtle fw-bold" value="1" min="1">
+              </div>
+              <button type="submit" id="qv-submit" class="btn btn-gold w-100 py-3 fw-bold" style="border-radius: 8px;">
+                <i class="fa-solid fa-cart-arrow-down me-2"></i> THÊM VÀO GIỎ HÀNG
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var modal = document.getElementById('globalQuickViewModal');
+    if(modal) {
+      modal.addEventListener('show.bs.modal', function (event) {
+        var button = event.relatedTarget;
+        var id = button.getAttribute('data-id');
+        var name = button.getAttribute('data-name');
+        var material = button.getAttribute('data-material');
+        var stock = parseInt(button.getAttribute('data-stock'));
+        var price = parseFloat(button.getAttribute('data-price'));
+        var discount = button.getAttribute('data-discount') ? parseFloat(button.getAttribute('data-discount')) : null;
+        var desc = button.getAttribute('data-desc') || '';
+        var image = button.getAttribute('data-image');
+
+        // Set values
+        document.getElementById('qv-productId').value = id;
+        document.getElementById('qv-title').textContent = name;
+        document.getElementById('qv-material').textContent = material;
+        document.getElementById('qv-image').src = image;
+        
+        // Format Description
+        if (desc.length > 150) desc = desc.substring(0, 150) + '...';
+        document.getElementById('qv-desc').textContent = desc;
+
+        // Stock logic
+        var stockBadge = document.getElementById('qv-stock-badge');
+        var qtyInput = document.getElementById('qv-qty');
+        var submitBtn = document.getElementById('qv-submit');
+        
+        if (stock > 0) {
+            stockBadge.textContent = 'Còn hàng';
+            stockBadge.className = 'badge bg-success';
+            qtyInput.max = stock;
+            qtyInput.value = 1;
+            submitBtn.disabled = false;
+        } else {
+            stockBadge.textContent = 'Hết hàng';
+            stockBadge.className = 'badge bg-danger';
+            qtyInput.max = 0;
+            qtyInput.value = 0;
+            submitBtn.disabled = true;
+        }
+
+        // Price formatter
+        var fmt = new Intl.NumberFormat('vi-VN');
+        var priceHtml = '';
+        if (!discount || discount === 0 || isNaN(discount)) {
+            priceHtml = '<span class="text-danger fw-bold fs-3">' + fmt.format(price) + ' VND</span>';
+        } else {
+            priceHtml = '<del class="text-muted small me-2" style="font-size: 1.1rem;">' + fmt.format(price) + ' VND</del>' +
+                        '<span class="text-danger fw-bold fs-3">' + fmt.format(discount) + ' VND</span>';
+        }
+        document.getElementById('qv-price-container').innerHTML = priceHtml;
+      });
+    }
+  });
+</script>
+
+<div th:replace="~{fragments/toast :: toast}"></div>
+
+</body>
+</html>

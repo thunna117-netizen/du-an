@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Đánh giá - Anh Thư Jewelry</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { min-height: 100vh; display: flex; flex-direction: column; background-color: #f4f6f9; font-family: 'Arial', sans-serif;}
+        .sidebar { width: 260px; background: #343a40; min-height: 100vh; color: white; box-shadow: 2px 0 5px rgba(0,0,0,0.1); }
+        .sidebar .brand-logo { padding: 20px; text-align: center; font-size: 1.2rem; font-weight: bold; border-bottom: 1px solid #4f5962; letter-spacing: 1px;}
+        .sidebar a { color: #c2c7d0; text-decoration: none; padding: 15px 20px; display: block; border-bottom: 1px solid #4f5962; transition: 0.2s; }
+        .sidebar a:hover, .sidebar a.active { background: #d4af37; color: white; font-weight: bold; border-left: 5px solid #fff;}
+        .content-wrapper { flex-grow: 1; padding: 20px; }
+        .navbar-admin { background: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,.04); border-radius: 8px; }
+    </style>
+</head>
+<body>
+<div class="d-flex">
+
+    <div class="sidebar">
+        <div class="brand-logo text-warning">
+            <i class="fa-regular fa-gem"></i> ADMIN
+        </div>
+        <a href="/admin/dashboard"><i class="fa-solid fa-gauge-high me-2"></i> Bảng điều khiển</a>
+        <a href="/admin/category"><i class="fa-solid fa-folder-open me-2"></i> Quản lý Danh mục</a>
+        <a href="/admin/product"><i class="fa-solid fa-box me-2"></i> Quản lý Sản phẩm</a>
+        <a href="/admin/orders"><i class="fa-solid fa-cart-flatbed me-2"></i> Quản lý Đơn hàng</a>
+        <a href="/admin/users"><i class="fa-solid fa-users me-2"></i> Quản lý Người dùng</a>
+        <a href="/admin/coupons"><i class="fa-solid fa-ticket me-2"></i> Quản lý Mã giảm giá</a>
+        <a href="/admin/reviews" class="active"><i class="fa-solid fa-star me-2"></i> Quản lý Đánh giá</a>
+        <a href="/" class="text-info mt-5" style="border-top: 1px solid #4f5962;"><i class="fa-solid fa-store me-2"></i> Về cửa hàng </a>
+    </div>
+
+    <div class="content-wrapper">
+        <nav class="navbar navbar-admin px-4 py-3 mb-4 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-secondary fw-bold">QUẢN LÝ ĐÁNH GIÁ SẢN PHẨM</h5>
+            <div>
+                <span class="me-3">Xin chào, <strong class="text-success">Boss</strong>!</span>
+            </div>
+        </nav>
+
+
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-secondary fw-bold"><i class="fa-solid fa-star text-warning me-2"></i>Danh sách tất cả đánh giá</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle text-center">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Mã ĐG</th>
+                            <th>Khách hàng</th>
+                            <th>Sản phẩm</th>
+                            <th>Đánh giá</th>
+                            <th>Nội dung</th>
+                            <th>Ngày đánh giá</th>
+                            <th>Hành động</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${reviews == null or reviews.isEmpty()}">
+                            <td colspan="7" class="text-center text-muted py-4">Chưa có đánh giá nào trên hệ thống</td>
+                        </tr>
+                        <tr th:each="r : ${reviews}">
+                            <td class="fw-bold text-secondary" th:text="'#' + ${r.reviewId}">#1</td>
+                            <td class="text-start fw-bold" th:text="${r.user.fullName}">Nguyễn Văn A</td>
+                            <td class="text-start text-primary">
+                                <a th:href="@{/product/{id}(id=${r.product.productId})}" target="_blank" class="text-decoration-none">
+                                    <span th:text="${r.product.productName}">Tên sản phẩm</span>
+                                </a>
+                            </td>
+                            <td>
+                                <div class="text-warning text-nowrap">
+                                    <i th:each="i : ${#numbers.sequence(1, r.rating)}" class="fa-solid fa-star"></i>
+                                    <i th:if="${r.rating < 5}" th:each="i : ${#numbers.sequence(1, 5 - r.rating)}" class="fa-regular fa-star text-secondary"></i>
+                                </div>
+                            </td>
+                            <td class="text-start text-truncate" style="max-width: 200px;" th:text="${r.comment}">Nội dung đánh giá</td>
+                            <td th:text="${#temporals.format(r.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                            <td>
+                                <a th:href="@{/admin/reviews/delete/{id}(id=${r.reviewId})}"
+                                   class="btn btn-outline-danger btn-sm fw-bold"
+                                   onclick="return confirm('Boss có chắc chắn muốn xóa đánh giá này không?');">
+                                    <i class="fa-solid fa-trash-can"></i> Xóa
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<div th:replace="~{fragments/toast :: toast}"></div>
+</body>
+</html>
+
+

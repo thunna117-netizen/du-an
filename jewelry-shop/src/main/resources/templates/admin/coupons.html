@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Mã giảm giá - Anh Thư Jewelry</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body { min-height: 100vh; display: flex; flex-direction: column; background-color: #f4f6f9; font-family: 'Arial', sans-serif;}
+        .sidebar { width: 260px; background: #343a40; min-height: 100vh; color: white; box-shadow: 2px 0 5px rgba(0,0,0,0.1); }
+        .sidebar .brand-logo { padding: 20px; text-align: center; font-size: 1.2rem; font-weight: bold; border-bottom: 1px solid #4f5962; letter-spacing: 1px;}
+        .sidebar a { color: #c2c7d0; text-decoration: none; padding: 15px 20px; display: block; border-bottom: 1px solid #4f5962; transition: 0.2s; }
+        .sidebar a:hover, .sidebar a.active { background: #d4af37; color: white; font-weight: bold; border-left: 5px solid #fff;}
+        .content-wrapper { flex-grow: 1; padding: 20px; }
+        .navbar-admin { background: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,.04); border-radius: 8px; }
+    </style>
+</head>
+<body>
+<div class="d-flex">
+
+    <div class="sidebar">
+        <div class="brand-logo text-warning">
+            <i class="fa-regular fa-gem"></i> ADMIN
+        </div>
+        <a href="/admin/dashboard"><i class="fa-solid fa-gauge-high me-2"></i> Bảng điều khiển</a>
+        <a href="/admin/category"><i class="fa-solid fa-folder-open me-2"></i> Quản lý Danh mục</a>
+        <a href="/admin/product"><i class="fa-solid fa-box me-2"></i> Quản lý Sản phẩm</a>
+        <a href="/admin/orders"><i class="fa-solid fa-cart-flatbed me-2"></i> Quản lý Đơn hàng</a>
+        <a href="/admin/users"><i class="fa-solid fa-users me-2"></i> Quản lý Người dùng</a>
+        <a href="/admin/coupons" class="active"><i class="fa-solid fa-ticket me-2"></i> Quản lý Mã giảm giá</a>
+        <a href="/admin/reviews"><i class="fa-solid fa-star me-2"></i> Quản lý Đánh giá</a>
+        <a href="/" class="text-info mt-5" style="border-top: 1px solid #4f5962;"><i class="fa-solid fa-store me-2"></i> Về cửa hàng </a>
+    </div>
+
+    <div class="content-wrapper">
+
+        <nav class="navbar navbar-admin px-4 py-3 mb-4 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-secondary fw-bold">QUẢN LÝ CHƯƠNG TRÌNH KHUYẾN MÃI</h5>
+            <div>
+                <span class="me-3">Xin chào, <strong class="text-success">Boss</strong>!</span>
+                <form th:action="@{/logout}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</button>
+                </form>
+            </div>
+        </nav>
+
+
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3 fw-bold text-success">
+                <i class="fa-solid fa-plus me-2"></i>Tạo mã giảm giá mới
+            </div>
+            <div class="card-body">
+                <form th:action="@{/admin/coupons/add}" method="post" class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-secondary">Mã Code (Chữ in hoa)</label>
+                        <input type="text" name="code" class="form-control" placeholder="VD: ANHTHU50K" required style="text-transform: uppercase;">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-secondary">Số tiền giảm (VND)</label>
+                        <input type="number" name="discountAmount" class="form-control" placeholder="50000" min="0" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-secondary">Đơn tối thiểu áp dụng (VND)</label>
+                        <input type="number" name="minOrderAmount" class="form-control" placeholder="200000" min="0" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold small text-secondary">Lượt sử dụng</label>
+                        <input type="number" name="usageLimit" class="form-control" placeholder="100" min="1" required>
+                    </div>
+                    <div class="col-md-1 d-flex align-items-end">
+                        <button type="submit" class="btn btn-success w-100 fw-bold"><i class="fa-solid fa-save"></i> Tạo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 text-secondary fw-bold"><i class="fa-solid fa-ticket me-2"></i>Danh sách mã Coupon trên hệ thống</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle text-center mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Mã Code</th>
+                            <th>Mức Giảm Giá</th>
+                            <th>Điều Kiện Đơn Hàng</th>
+                            <th>Số Lượt Còn Lại</th>
+                            <th>Trạng Thái</th>
+                            <th>Hành Động Quy Trình</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${coupons == null or coupons.isEmpty()}">
+                            <td colspan="6" class="text-center text-muted py-4">Chưa phát sinh mã giảm giá nào trên hệ thống</td>
+                        </tr>
+                        <tr th:each="c : ${coupons}">
+                            <td class="fw-bold text-danger fs-5" th:text="${c.code}">CODE</td>
+                            <td class="fw-bold text-success" th:text="${#numbers.formatDecimal(c.discountAmount, 0, 'COMMA', 0, 'POINT')} + ' VND'">0 VND</td>
+                            <td th:text="'Đơn từ ' + ${#numbers.formatDecimal(c.minOrderAmount, 0, 'COMMA', 0, 'POINT')} + ' VND'">0 VND</td>
+                            <td class="fw-bold text-secondary" th:text="${c.usageLimit}">0</td>
+                            <td>
+                                <span class="badge px-3 py-2"
+                                      th:classappend="${c.active and c.usageLimit > 0 ? 'bg-success' : 'bg-secondary'}"
+                                      th:text="${c.active and c.usageLimit > 0 ? 'Đang hoạt động' : 'Hết lượt / Đã khóa'}">Trạng thái</span>
+                            </td>
+                            <td>
+                                <a th:href="@{/admin/coupons/toggle/{id}(id=${c.couponId})}"
+                                   class="btn btn-sm fw-bold"
+                                   th:classappend="${c.active ? 'btn-outline-danger' : 'btn-outline-primary'}"
+                                   onsubmit="return confirm('Boss có chắc chắn muốn thay đổi trạng thái kích hoạt của mã này?');">
+                                    <i class="fa-solid fa-power-off me-1"></i>
+                                    <span th:text="${c.active ? 'Tạm khóa' : 'Kích hoạt'}">Hành động</span>
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<div th:replace="~{fragments/toast :: toast}"></div>
+</body>
+</html>

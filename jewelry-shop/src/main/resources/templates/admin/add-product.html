@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Thêm Sản Phẩm - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { min-height: 100vh; display: flex; flex-direction: column; background-color: #f4f6f9; font-family: 'Arial', sans-serif;}
+        .sidebar { width: 260px; background: #343a40; min-height: 100vh; color: white; box-shadow: 2px 0 5px rgba(0,0,0,0.1); }
+        .sidebar .brand-logo { padding: 20px; text-align: center; font-size: 1.2rem; font-weight: bold; border-bottom: 1px solid #4f5962; letter-spacing: 1px;}
+        .sidebar a { color: #c2c7d0; text-decoration: none; padding: 15px 20px; display: block; border-bottom: 1px solid #4f5962; transition: 0.2s; }
+        .sidebar a:hover, .sidebar a.active { background: #d4af37; color: white; font-weight: bold; border-left: 5px solid #fff;}
+        .content-wrapper { flex-grow: 1; padding: 20px; }
+        .navbar-admin { background: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,.04); border-radius: 8px; }
+    </style>
+</head>
+<body>
+<div class="d-flex">
+
+    <div class="sidebar">
+        <div class="brand-logo text-warning">
+            <i class="fa-regular fa-gem"></i> ADMIN PANEL
+        </div>
+        <a href="/admin/dashboard"><i class="fa-solid fa-gauge-high me-2"></i> Bảng điều khiển</a>
+        <a href="/admin/category"><i class="fa-solid fa-folder-open me-2"></i> Quản lý Danh mục</a>
+        <a href="/admin/product" class="active"><i class="fa-solid fa-box me-2"></i> Quản lý Sản phẩm</a>
+        <a href="/admin/orders"><i class="fa-solid fa-cart-flatbed me-2"></i> Quản lý Đơn hàng</a>
+        <a href="/admin/users"><i class="fa-solid fa-users me-2"></i> Quản lý Người dùng</a>
+        <a href="/admin/coupons"><i class="fa-solid fa-ticket me-2"></i> Quản lý Mã giảm giá</a>
+        <a href="/admin/reviews"><i class="fa-solid fa-star me-2"></i> Quản lý Đánh giá</a>
+
+        <a href="/" class="text-info mt-5" style="border-top: 1px solid #4f5962;"><i class="fa-solid fa-store me-2"></i> Về trang chủ</a>
+    </div>
+
+    <div class="content-wrapper">
+
+        <nav class="navbar navbar-admin px-4 py-3 mb-4 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-secondary fw-bold">THÊM SẢN PHẨM MỚI</h5>
+            <a href="/admin/product" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left me-1"></i> Quay lại danh sách</a>
+        </nav>
+
+        <div class="container-fluid" style="max-width: 900px; margin: 0 auto;">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0"><i class="fa-solid fa-plus-circle me-2"></i> Nhập thông tin trang sức mới</h5>
+                </div>
+                <div class="card-body p-4">
+
+                    <form th:action="@{/admin/product/add}" method="post" enctype="multipart/form-data">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tên sản phẩm <span class="text-danger">*</span></label>
+                            <input type="text" name="productName" class="form-control" required placeholder="Ví dụ: Nhẫn Kim Cương Vàng Tây 18K">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold">Danh mục <span class="text-danger">*</span></label>
+                                <select name="categoryId" class="form-select" required>
+                                    <option value="" disabled selected>-- Chọn danh mục --</option>
+                                    <option th:each="cat : ${categories}"
+                                            th:value="${cat.categoryId}"
+                                            th:text="${cat.categoryName}">Tên danh mục</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold">Thương hiệu</label>
+                                <input type="text" name="brand" class="form-control" placeholder="Ví dụ: PADORA, DOJI...">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold">Chất liệu</label>
+                                <input type="text" name="material" class="form-control" placeholder="Ví dụ: Vàng 18K, Bạc S925...">
+                            </div>
+                        </div>
+
+                        <div class="row bg-light pt-3 pb-2 mb-3 rounded border">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold">Giá bán gốc (VNĐ) <span class="text-danger">*</span></label>
+                                <input type="number" name="price" class="form-control border-secondary" required min="0" placeholder="Ví dụ: 5500000">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold text-danger">Giá khuyến mãi (VNĐ)</label>
+                                <input type="number" name="discountPrice" class="form-control border-danger" placeholder="Để trống nếu không Sale" min="0">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold">Số lượng kho <span class="text-danger">*</span></label>
+                                <input type="number" name="stockQuantity" class="form-control border-secondary" required min="0" placeholder="Ví dụ: 20">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                <label class="form-label fw-bold"><i class="fa-solid fa-images text-primary me-2"></i> Hình ảnh sản phẩm (Nhiều ảnh)</label>
+                <input type="file" class="form-control border-secondary" name="imageFiles" accept="image/*" multiple required>
+                <small class="text-muted fst-italic">Có thể chọn nhiều hình ảnh cùng lúc để tạo bộ sưu tập cho sản phẩm (Giữ phím Ctrl hoặc kéo chuột để chọn nhiều ảnh).</small>
+              </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Mô tả chi tiết sản phẩm</label>
+                            <textarea name="description" class="form-control" rows="4" placeholder="Nhập đặc điểm nổi bật, thông số kích thước, chính sách bảo hành..."></textarea>
+                        </div>
+
+                        <div class="text-end border-top pt-3">
+                            <a href="/admin/product" class="btn btn-secondary me-2">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-primary fw-bold px-4"><i class="fa-solid fa-upload me-1"></i> Đưa Lên Kệ</button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+    document.querySelector("form").addEventListener("submit", function(event) {
+        var price = document.querySelector("input[name='price']").value;
+        var discountPrice = document.querySelector("input[name='discountPrice']").value;
+        if (discountPrice !== "" && Number(discountPrice) >= Number(price)) {
+            alert("Giá khuyến mãi phải nhỏ hơn giá gốc!");
+            event.preventDefault();
+        }
+    });
+</script>
+</body>
+</html>

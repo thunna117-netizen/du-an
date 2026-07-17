@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${product.productName} + ' - Anh Thư Jewelry'">Chi tiết sản phẩm</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+  <style>
+    body { background-color: #faf9f6; font-family: 'Arial', sans-serif; }
+
+    /* ĐÃ SỬA: Ép class .price-tag dùng chung font chữ có chân sang trọng */
+    h1, h2, h3, h4, h5, .navbar-brand, .price-tag { font-family: 'Playfair Display', serif; }
+
+    .navbar { background-color: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.05); padding: 15px 0; }
+    .navbar-brand { font-size: 1.8rem; color: #d4af37 !important; font-weight: 700; letter-spacing: 2px; }
+
+    .product-img-main { width: 100%; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); object-fit: cover; max-height: 500px;}
+
+    /* ĐÃ SỬA: Ép màu vàng gold bằng !important để không bị Bootstrap đè */
+    .price-tag { color: #d4af37 !important; font-size: 2.2rem; font-weight: 700; letter-spacing: 1px; }
+
+    .btn-gold { background-color: #d4af37; color: white; border-radius: 4px; text-transform: uppercase; font-weight: bold; letter-spacing: 1px; }
+    .btn-gold:hover { background-color: #b5952f; color: white; }
+    .detail-box { background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 5px 20px rgba(0,0,0,0.03); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light sticky-top">
+  <div class="container-fluid px-4 px-lg-5">
+    <a class="navbar-brand" href="/"><i class="fa-regular fa-gem"></i> ANH THƯ JEWELRY</a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav me-auto ms-4">
+        <li class="nav-item"><a class="nav-link" href="/">Trang Chủ</a></li>
+        <li class="nav-item"><a class="nav-link" href="/shop">Cửa Hàng</a></li>
+      </ul>
+      <div class="d-flex align-items-center">
+        <a href="/cart" class="nav-link me-3 fw-bold text-warning">
+          <i class="fa-solid fa-cart-shopping fs-5"></i>
+          <span class="badge rounded-pill bg-danger" th:text="${session.totalCount ?: 0}">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-5 mb-5">
+
+
+
+  <div class="row detail-box align-items-center">
+    <div class="col-md-6 mb-4 mb-md-0">
+      <!-- Bootstrap Carousel cho nhiều ảnh -->
+      <div th:if="${not #lists.isEmpty(product.images)}" id="productGallery" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-inner rounded" style="box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
+          <!-- Vòng lặp các ảnh -->
+          <div th:each="img, iterStat : ${product.images}" 
+               th:class="'carousel-item ' + ${iterStat.index == 0 ? 'active' : ''}">
+            <img th:src="@{${img.imagePath}}" class="d-block w-100 product-img-main" style="height: 500px; object-fit: cover;" alt="Ảnh trang sức">
+          </div>
+        </div>
+        <!-- Các nút điều hướng -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#productGallery" data-bs-slide="prev" th:if="${product.images.size() > 1}">
+          <span class="carousel-control-prev-icon bg-dark rounded-circle p-3" aria-hidden="true" style="opacity: 0.6;"></span>
+          <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#productGallery" data-bs-slide="next" th:if="${product.images.size() > 1}">
+          <span class="carousel-control-next-icon bg-dark rounded-circle p-3" aria-hidden="true" style="opacity: 0.6;"></span>
+          <span class="visually-hidden">Next</span>
+        </button>
+        
+        <!-- Thumbnails bên dưới -->
+        <div class="d-flex justify-content-center mt-3 gap-2 overflow-auto" th:if="${product.images.size() > 1}">
+          <img th:each="img, iterStat : ${product.images}" 
+               th:src="@{${img.imagePath}}" 
+               class="img-thumbnail" 
+               style="width: 70px; height: 70px; object-fit: cover; cursor: pointer;" 
+               th:data-bs-target="'#productGallery'" 
+               th:data-bs-slide-to="${iterStat.index}" 
+               th:classappend="${iterStat.index == 0 ? 'border-primary border-2' : ''}"
+               onclick="document.querySelectorAll('.img-thumbnail').forEach(el=>el.classList.remove('border-primary', 'border-2')); this.classList.add('border-primary', 'border-2');"
+               alt="Thumbnail">
+        </div>
+      </div>
+
+      <img th:unless="${not #lists.isEmpty(product.images)}"
+           src="https://via.placeholder.com/600x600?text=Chua+Co+Anh" class="product-img-main" style="height: 500px; object-fit: cover;" alt="Chưa có ảnh">
+    </div>
+
+    <div class="col-md-6 px-lg-5">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="/shop" class="text-muted text-decoration-none">Cửa hàng</a></li>
+          <li class="breadcrumb-item active" aria-current="page" th:text="${product.category.categoryName}">Danh mục</li>
+        </ol>
+      </nav>
+
+      <h1 class="mb-3" th:text="${product.productName}">Tên Sản Phẩm</h1>
+
+      <p class="text-muted mb-2">Thương hiệu: <strong class="text-dark" th:text="${product.brand != null ? product.brand : 'Đang cập nhật'}"></strong></p>
+
+      <p class="text-muted mb-4">Tình trạng:
+        <strong th:if="${product.stockQuantity != null and product.stockQuantity > 0}" class="text-success">
+          <i class="fa-solid fa-check-circle"></i> Còn <span th:text="${product.stockQuantity}"></span> sản phẩm
+        </strong>
+        <strong th:if="${product.stockQuantity == null or product.stockQuantity <= 0}" class="text-danger">
+          <i class="fa-solid fa-xmark-circle"></i> Tạm hết hàng
+        </strong>
+      </p>
+
+      <div class="mb-4">
+        <div class="price-tag"
+             th:if="${product.discountPrice == null or product.discountPrice == 0}"
+             th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+          Giá
+        </div>
+
+        <div th:if="${product.discountPrice != null and product.discountPrice > 0}" class="d-flex align-items-center">
+          <del class="text-muted fs-5 me-3"
+               th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+            Giá gốc
+          </del>
+
+          <div class="d-flex align-items-center mb-0">
+            <span class="price-tag"
+                  th:text="${#numbers.formatDecimal(product.discountPrice, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+              Giá sale
+            </span>
+            <span class="badge bg-danger ms-3" style="vertical-align: middle; font-size: 0.9rem;">SALE</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-secondary mb-4 lh-lg" style="text-align: justify;"
+         th:text="${product.description != null and product.description != '' ? product.description : 'Một tuyệt tác trang sức mang thương hiệu Anh Thư Jewelry, được chế tác tinh xảo nhằm tôn vinh vẻ đẹp kiêu sa và quý phái của người sở hữu. Lựa chọn hoàn hảo cho những dịp đặc biệt.'}">
+      </p>
+
+      <hr class="my-4">
+
+      <form th:action="@{/cart/add}" method="get" class="d-flex align-items-center gap-3">
+        <input type="hidden" name="id" th:value="${product.productId}">
+
+        <div class="input-group" style="width: 140px;">
+          <span class="input-group-text bg-light border-secondary text-muted">S.Lượng</span>
+          <input type="number" name="quantity" value="1" min="1"
+                 th:max="${product.stockQuantity != null ? product.stockQuantity : 1}"
+                 th:disabled="${product.stockQuantity == null or product.stockQuantity <= 0}"
+                 class="form-control border-secondary text-center fw-bold">
+        </div>
+
+        <button type="submit" class="btn btn-gold py-2 px-4 flex-grow-1 fs-5"
+                th:disabled="${product.stockQuantity == null or product.stockQuantity <= 0}">
+          <i class="fa-solid fa-cart-plus me-2" th:if="${product.stockQuantity != null and product.stockQuantity > 0}"></i>
+          <span th:text="${product.stockQuantity != null and product.stockQuantity > 0 ? 'THÊM VÀO GIỎ' : 'HẾT HÀNG'}">THÊM VÀO GIỎ</span>
+        </button>
+      </form>
+
+      <div class="mt-3">
+        <a href="/shop" class="btn btn-outline-secondary w-100 py-2 fw-bold">
+          <i class="fa-solid fa-arrow-left me-2"></i> TIẾP TỤC MUA SẮM
+        </a>
+      </div>
+
+    </div>
+  </div>
+  </div>
+
+  <!-- Bắt Đầu Phần Đánh Giá -->
+  <div class="row mt-5">
+    <div class="col-12">
+      <div class="detail-box">
+        <h3 class="mb-4"><i class="fa-solid fa-comments text-warning"></i> Đánh Giá Sản Phẩm</h3>
+        
+        <!-- Form Đánh Giá (Chỉ hiển thị nếu canReview là true) -->
+        <div th:if="${canReview}" class="mb-5 p-4 bg-light border rounded">
+          <h5 class="mb-3">Viết đánh giá của bạn</h5>
+          <form th:action="@{/reviews/add}" method="post">
+            <input type="hidden" name="productId" th:value="${product.productId}">
+            <div class="mb-3">
+              <label class="form-label fw-bold">Điểm số</label>
+              <select name="rating" class="form-select w-auto border-secondary" required>
+                <option value="5">⭐⭐⭐⭐⭐ - Tuyệt vời</option>
+                <option value="4">⭐⭐⭐⭐ - Rất tốt</option>
+                <option value="3">⭐⭐⭐ - Bình thường</option>
+                <option value="2">⭐⭐ - Kém</option>
+                <option value="1">⭐ - Rất kém</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Bình luận</label>
+              <textarea name="comment" class="form-control border-secondary" rows="3" required placeholder="Nhập nhận xét của bạn về sản phẩm..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-gold px-4 fw-bold">GỬI ĐÁNH GIÁ</button>
+          </form>
+        </div>
+        
+        <div th:unless="${canReview}" class="alert alert-info mb-4 shadow-sm">
+          <i class="fa-solid fa-circle-info me-2"></i> Bạn cần mua sản phẩm này và hoàn thành đơn hàng để có thể viết đánh giá.
+        </div>
+
+        <!-- Danh Sách Đánh Giá -->
+        <div th:if="${#lists.isEmpty(reviews)}">
+          <p class="text-muted fst-italic">Chưa có đánh giá nào cho sản phẩm này.</p>
+        </div>
+        <div th:unless="${#lists.isEmpty(reviews)}">
+          <div th:each="review : ${reviews}" class="mb-4 border-bottom pb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <strong class="text-dark fs-5"><i class="fa-solid fa-user-circle text-secondary me-2"></i><span th:text="${review.user.fullName}"></span></strong>
+              <small class="text-muted" th:text="${#temporals.format(review.createdAt, 'dd-MM-yyyy HH:mm')}"></small>
+            </div>
+            <div class="text-warning mb-2">
+              <i th:each="i : ${#numbers.sequence(1, review.rating)}" class="fa-solid fa-star"></i>
+              <i th:if="${review.rating < 5}" th:each="i : ${#numbers.sequence(1, 5 - review.rating)}" class="fa-regular fa-star text-secondary"></i>
+            </div>
+            <p class="mb-0 text-secondary" th:text="${review.comment}" style="text-align: justify;"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Kết Thúc Phần Đánh Giá -->
+
+</div>
+
+<footer class="text-center py-4 bg-dark text-white">
+  <p class="mb-0">&copy; 2026 Anh Thư Jewelry.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<div th:replace="~{fragments/toast :: toast}"></div>
+</body>
+</html>
